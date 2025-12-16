@@ -2,7 +2,6 @@ from fastapi import Depends, FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.main import api_router
-from app.core.config import settings
 from app.db.session import get_db
 
 app = FastAPI(title="URL Shortener")
