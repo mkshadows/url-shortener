@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Optional
 
 from sqlalchemy import select, update
@@ -24,3 +25,10 @@ class LinkRepository:
         stmt = select(Link).where(Link.code == code)
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none()
+
+    async def increment_clicks(self, link_id: int) -> None:
+        stmt = update(Link).where(Link.id == link_id).values(
+            clicks=Link.clicks + 1,
+            last_accessed_at=datetime.now(timezone.utc)
+        )
+        await self.session.execute(stmt)

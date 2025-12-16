@@ -27,12 +27,21 @@ class LinkService:
             
         return link
 
-    async def get_original_url(self, code: str) -> str | None:
+    async def get_original_url(self, code: str) -> Link | None:
         link = await self.repo.get_by_code(code)
         if not link:
             return None
             
-        if link.expires_at and link.expires_at < datetime.now(timezone.utc):
-            return None
+        if link.expires_at:
+            expires_at = link.expires_at
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+                
+            if expires_at < datetime.now(timezone.utc):
+                return None
             
-        return link.original_url
+        return link
+
+    async def record_visit(self, link: Link) -> None:
+        async with self.session.begin():
+            await self.repo.increment_clicks(link.id)

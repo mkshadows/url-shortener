@@ -17,12 +17,20 @@ async def redirect_to_original(code: str, db: AsyncSession = Depends(get_db)):
     from app.services.link_service import LinkService
     
     service = LinkService(db)
-    original_url = await service.get_original_url(code)
+    link = await service.get_original_url(code)
     
-    if not original_url:
+    if not link:
         raise HTTPException(status_code=404, detail="Link not found or expired")
+    
+    # Fire and forget (or await if simple) click tracking
+    # Ideally should be a background task, but awaiting is fine for minimal load
+    try:
+        await service.record_visit(link)
+    except Exception:
+        # Don't fail redirect if tracking fails
+        pass 
         
-    return RedirectResponse(url=original_url)
+    return RedirectResponse(url=link.original_url)
 
 @app.get("/health")
 async def health_check():
