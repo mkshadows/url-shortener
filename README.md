@@ -59,3 +59,21 @@ Initialize the database:
 ```bash
 uv run alembic upgrade head
 ```
+
+## Docker
+
+Run the application with Docker Compose:
+
+```bash
+docker-compose up -d --build
+```
+
+The data will be persisted in the `./data` directory.
+
+## Design Decisions
+
+-   **FastAPI**: Modern, fast, and easy to use.
+-   **SQLAlchemy + aiosqlite**: Async ORM for non-blocking I/O with SQLite.
+-   **Base62 Encoding**: Short and deterministic IDs (e.g. `123` -> `1Z`).
+-   **Pydantic**: Robust data validation.
+-   **uv**: Super fast Python package manager.
