@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field, HttpUrl
 
 class LinkCreate(BaseModel):
     original_url: HttpUrl
-    expires_in_days: Optional[int] = Field(None, ge=1, le=365)
+    expires_in_days: Optional[int] = Field(None, ge=1, le=365, description="Expiration in days (1-365)")
 
 class LinkResponse(BaseModel):
     code: str
